@@ -1,0 +1,32 @@
+#talila-tools[hidden],#talila-tools [hidden]{display:none!important}
+#talila-tools{position:absolute;inset:112px 0 0 62px;z-index:10;display:grid;place-items:start center;overflow:auto;padding:22px;background:#161121;color:#f3e9f7}
+.tools-card{width:min(620px,100%);background:#251b32;border:1px solid #523b58;border-radius:20px;padding:22px;box-shadow:0 12px 35px #0005}
+.tools-heading,.tools-nav{display:flex;align-items:center;gap:8px}
+.tools-heading{justify-content:space-between}.tools-heading h2{margin:0}
+.tools-card button{background:#392640;color:inherit;border:1px solid #614364;border-radius:10px;padding:9px 13px;cursor:pointer;font:inherit}
+.tools-card button:hover,.tools-card button.selected{border-color:var(--accent,#f050a9);color:var(--accent,#f050a9)}
+.tools-nav{margin:18px 0;flex-wrap:wrap}.tool-page h3{margin:12px 0}.tool-page p{color:#c5b4ce;line-height:1.5}
+.tools-card input{min-width:0;width:100%;border:1px solid #60476a;background:#1b1425;color:#f6edf8;border-radius:10px;padding:10px;font:inherit}
+#game-list{display:grid;gap:6px;margin:12px 0;max-height:280px;overflow:auto}
+.tools-card .game-row{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+.game-row span{font-size:.85em;color:#c5b4ce}
+#game-add{display:grid;gap:8px}#game-add h4{margin:8px 0 0}
+#calc-form,#assistant-form{display:flex;gap:8px}#calc-result{display:block;font-size:1.5em;color:var(--accent,#f050a9);min-height:1.5em;margin:10px 0;overflow-wrap:anywhere}
+#calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#calc-history{white-space:pre-wrap;color:#c5b4ce;margin-top:12px;font-size:.9em}
+#assistant-log{max-height:260px;overflow:auto;overflow-wrap:anywhere}#assistant-log p{padding:8px;background:#302039;border-radius:8px}
+body[data-theme=light] #talila-tools{background:#e9eff7;color:#213249}body[data-theme=light] .tools-card{background:#f9fbff;border-color:#becde0}body[data-theme=light] .tools-card button,body[data-theme=light] .tools-card input,body[data-theme=light] #assistant-log p{background:#e6edf6;color:#213249}body[data-theme=light] .tool-page p,body[data-theme=light] .game-row span{color:#50657d}
+body:has(#sidebar[hidden]) #talila-tools{left:0}
+@media(max-width:760px){#talila-tools{padding:10px}.tools-card{padding:12px}.tools-nav{gap:4px}}
+#tools-open{background:#303c50;border:1px solid #43536a;padding:6px 10px;font-size:13px;color:#b8e9f4}
+#game-search{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+#game-search input{flex:1 1 150px;width:auto}
+#game-scope{background:#1b1425;color:#f6edf8;border:1px solid #60476a;border-radius:10px;padding:8px;font:inherit}
+body[data-theme=light] #game-scope{background:#e6edf6;color:#213249}
+.site-logo,.logo-fallback{display:inline-grid;place-items:center;flex:none}
+.site-logo{width:22px;height:22px;overflow:hidden;border-radius:5px;color:var(--site-color,var(--accent,#85e1f3));font-size:12px;font-weight:700}
+.site-logo img{width:100%;height:100%;object-fit:contain}
+.site-logo [hidden]{display:none!important}
+.site-logo svg{width:22px;height:22px}
+.tab .site-logo{width:17px;height:17px}
+#sidebar .site-logo{width:24px;height:24px}
+.game-name{display:inline-flex;align-items:center;gap:9px}
