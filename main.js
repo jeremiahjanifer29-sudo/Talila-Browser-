@@ -1,5 +1,11 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const { destination } = require('./navigation');
+const existingUserData = app.getPath('userData');
+require('fs').mkdirSync(existingUserData, {recursive:true});
+app.setName('Talila Browser');
+app.setPath('userData', existingUserData);
+app.setAppUserModelId('com.talila.browser');
 
 let window;
 let active = null;
@@ -8,7 +14,7 @@ let wallpaper = '';
 let wallpaperColor = '';
 let preferences = {};
 function applyWallpaper(page) {
-  if (!page.getURL().startsWith('file:')) return;
+  if (!page.getURL().startsWith('file:') || !page.getURL().includes('/home.html')) return;
   const value = JSON.stringify(wallpaper || '');
   const color = JSON.stringify(wallpaperColor || '');
   const prefs = JSON.stringify(preferences);
@@ -40,8 +46,17 @@ function applyWallpaper(page) {
     }
   })();`).catch(() => {});
 }
+function loadDestination(page, target) {
+  if (!target) return;
+  if (target.startsWith('talila-search:')) {
+    let query = '';
+    try { query = decodeURIComponent(target.slice('talila-search:'.length)); } catch { return; }
+    page.loadFile(path.join(__dirname, 'search.html'), {query:{q:query}}).catch(() => {});
+  } else page.loadURL(target).catch(() => {});
+}
 const tabs = new Map();
 const tabIcons = new Map();
+const failedUrls = new Map();
 const chromeHeight = 112;
 
 function resizePage() {
@@ -56,18 +71,12 @@ function report(id) {
   const view = tabs.get(id);
   if (!view || !window || window.isDestroyed()) return;
   const page = view.webContents;
-  page.on('did-finish-load', () => applyWallpaper(page));
-  page.on('before-input-event', (event, input) => {
-    if (input.type !== 'keyDown' || !(input.control || input.meta)) return;
-    const key = input.key.toLowerCase();
-    if (['l', 't', 'w', 'r'].includes(key)) {
-      event.preventDefault();
-      if (key === 'r') page.reload();
-      else window.webContents.send('shortcut', key);
-    }
-  });
-  const home = page.getURL().startsWith('file:');
-  window.webContents.send('tab-state', { id, url: home ? '' : page.getURL(), icon: home ? '' : (tabIcons.get(id) || ''), title: home ? 'New tab' : page.getTitle(), loading: page.isLoading(), back: page.navigationHistory.canGoBack(), forward: page.navigationHistory.canGoForward() });
+  const current = page.getURL();
+  const home = current.startsWith('file:') && current.includes('/home.html');
+  const failed = current.startsWith('file:') && current.includes('/error.html');
+  const search = current.startsWith('file:') && current.includes('/search.html');
+  const query = search ? new URL(current).searchParams.get('q') || '' : '';
+  window.webContents.send('tab-state', { id, url: home ? '' : search ? query : failed ? (failedUrls.get(id) || '') : current, icon: home || failed || search ? '' : (tabIcons.get(id) || ''), title: home ? 'New tab' : search ? 'Talila Search' : failed ? 'Page could not load' : page.getTitle(), loading: page.isLoading(), back: page.navigationHistory.canGoBack(), forward: page.navigationHistory.canGoForward() });
 }
 function activate(id) {
   if (!tabs.has(id)) return;
@@ -81,7 +90,25 @@ function createTab(id, url) {
   tabs.set(id, view);
   window.contentView.addChildView(view);
   const page = view.webContents;
-  page.on('did-navigate', () => tabIcons.delete(id));
+  page.on('did-finish-load', () => applyWallpaper(page));
+  page.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !(input.control || input.meta)) return;
+    const key = input.key.toLowerCase();
+    if (['l', 't', 'w', 'r'].includes(key)) {
+      event.preventDefault();
+      if (key === 'r') page.reload();
+      else window.webContents.send('shortcut', key);
+    }
+  });
+  page.on('did-navigate', (_, url) => {
+    tabIcons.delete(id);
+    if (/^https?:/i.test(url)) failedUrls.delete(id);
+  });
+  page.on('did-fail-load', (_, code, description, url, isMainFrame) => {
+    if (!isMainFrame || code === -3 || !/^https?:/i.test(url) || page.isDestroyed()) return;
+    failedUrls.set(id, url);
+    page.loadFile(path.join(__dirname, 'error.html'), {query:{url, reason:description}}).catch(() => {});
+  });
   page.on('page-favicon-updated', (_, icons) => {
     const icon = icons.find(value => /^(https?:|data:image\/)/i.test(value));
     if (icon) { tabIcons.set(id, icon); report(id); }
@@ -91,21 +118,15 @@ function createTab(id, url) {
     window.webContents.send('open-tab', url);
     return { action: 'deny' };
   });
-  page.loadFile(path.join(__dirname, 'home.html')).catch(() => {});
-  if (url) page.loadURL(url).catch(() => {});
+  if (url) loadDestination(page, url);
+  else page.loadFile(path.join(__dirname, 'home.html')).catch(() => {});
   activate(id);
 }
 function normalize(input) {
-  const value = String(input || '').trim();
-  if (!value || /\s/.test(value)) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
-    if (!url.hostname.includes('.') && !url.hostname.includes(':') && url.hostname !== 'localhost') url.hostname += '.com';
-    return url.href;
-  } catch { return null; }
+  return destination(input);
 }
 function createWindow() {
-  window = new BrowserWindow({ width: 1200, height: 820, minWidth: 650, minHeight: 400, autoHideMenuBar: true, title: 'Talila Browser', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+  window = new BrowserWindow({ width: 1200, height: 820, minWidth: 650, minHeight: 400, autoHideMenuBar: true, title: 'Talila Browser', icon: path.join(__dirname, 'talila.ico'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   window.loadFile('index.html');
   window.on('resize', resizePage);
   window.on('closed', () => { for (const view of tabs.values()) view.webContents.close(); tabs.clear(); window = null; active = null; });
@@ -129,15 +150,15 @@ ipcMain.on('browser-action', (_, action, data) => {
   if (action === 'activate') return activate(data.id);
   if (action === 'close') {
     const view = tabs.get(data.id);
-    if (view) { window.contentView.removeChildView(view); view.webContents.close(); tabs.delete(data.id); tabIcons.delete(data.id); }
+    if (view) { window.contentView.removeChildView(view); view.webContents.close(); tabs.delete(data.id); tabIcons.delete(data.id); failedUrls.delete(data.id); }
     if (active === data.id) { active = null; if (tabs.size) activate(tabs.keys().next().value); }
     return;
   }
   const page = tabs.get(active)?.webContents;
   if (!page) return;
-  if (action === 'navigate') { const url = normalize(data.url); if (url) page.loadURL(url).catch(() => {}); }
+  if (action === 'navigate') { const url = normalize(data.url); if (url) loadDestination(page, url); }
   if (action === 'external') {
-    const url = page.getURL();
+    const url = page.getURL().startsWith('file:') ? failedUrls.get(active) || '' : page.getURL();
     if (/^https?:\/\//i.test(url)) require('electron').shell.openExternal(url).catch(() => {});
   }
   if (action === 'home') page.loadFile(path.join(__dirname, 'home.html')).catch(() => {});

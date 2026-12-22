@@ -7,3 +7,26 @@ body[data-theme=gaming]{background:radial-gradient(ellipse at 50% 10%,#452345 0%
 .home-site-logo img{width:100%;height:100%;object-fit:contain}
 .home-site-logo img[hidden]{display:none}
 .shortcuts a{gap:5px}
+body main{width:min(620px,92vw);padding:32px 0 70px}
+.home-wordmark{font-size:clamp(52px,8vw,82px);font-weight:750;letter-spacing:-.08em;line-height:1.1;color:var(--accent,#f050a9);margin:0 0 14px}
+.home-wordmark span:nth-child(2n){color:#c88af3}.home-wordmark span:nth-child(3n){color:#ff8dc7}
+.home-wordmark b{font-size:.34em;letter-spacing:-.04em;color:inherit;font-weight:600}
+body main h1{font-size:19px;letter-spacing:0;font-weight:500;color:inherit;opacity:.78;margin:8px 0 20px}
+body main .sub,body main .hint{display:none}
+body main form{border-radius:30px;padding:5px 8px 5px 18px;box-shadow:0 5px 16px #09061144}
+body main form button{border-radius:50%;width:39px;height:39px;padding:0;background:transparent;color:var(--accent,#f050a9);font-size:26px}
+body main form button:hover{background:#ffffff19}
+body main .shortcuts{margin:25px auto 0;gap:8px;width:min(510px,100%)}
+body main .shortcuts a{display:flex;flex-direction:column;gap:7px;background:transparent;border:0;padding:8px 3px;font-size:13px;font-weight:500}
+body main .shortcuts a:hover{background:#ffffff13;border:0}
+body main .home-site-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#392442;color:var(--accent,#f050a9)}
+body main .home-site-logo img{width:23px;height:23px}
+body main .store-links{width:min(360px,100%);margin:15px auto 0}
+body main .store-links a{border-radius:20px;padding:8px;font-size:12px}
+body main .store-links .home-site-logo{width:20px;height:20px;background:transparent}
+body main .store-links .home-site-logo img{width:16px;height:16px}
+body[data-theme=light] main .home-site-logo{background:#e1d7e9;color:#6d3d81}
+body[data-theme=gaming] main .shortcuts a{background:transparent;border:0}
+body[data-theme=gaming] main .shortcuts a:hover{background:#ffffff13}
+body[data-theme=gaming] main form{background:#2b1c36;border-color:#604366;box-shadow:0 5px 16px #09061144}
+body[data-theme=gaming] main form:focus-within{border-color:var(--accent,#f050a9)}

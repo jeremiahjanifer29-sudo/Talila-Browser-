@@ -81,7 +81,7 @@
   }
   byId('game-filter').oninput = drawGames;
   function searchWeb(query) {
-    closeTools(); add('https://duckduckgo.com/?q=' + encodeURIComponent(query));
+    closeTools(); add(query);
   }
   byId('game-search').onsubmit = event => {
     event.preventDefault(); const query = byId('game-query').value.trim();

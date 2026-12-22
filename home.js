@@ -10,10 +10,6 @@ document.getElementById('open-site').addEventListener('submit', event => {
   event.preventDefault();
   const value = document.getElementById('site').value.trim();
   if (!value) return;
-  const url = /^https?:\/\//i.test(value) ? value : 'https://' + value;
-  try {
-    const parsed = new URL(url);
-    if (!parsed.hostname.includes('.') && !parsed.hostname.includes(':') && parsed.hostname !== 'localhost') parsed.hostname += '.com';
-    if (parsed.hostname) location.href = parsed.href;
-  } catch {}
+  const url = window.TalilaNavigation.destination(value);
+  if (url) location.href = url.startsWith('talila-search:') ? 'search.html?q=' + url.slice('talila-search:'.length) : url;
 });

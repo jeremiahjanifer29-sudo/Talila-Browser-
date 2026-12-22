@@ -1,6 +1,12 @@
 # Talila Browser
 
-## Version 1.3.0
+## Version 1.6.0
+
+Talila Search has a centered start page, a compact results layout, and filters for websites, games and Wikipedia. The pink and purple theme remains.
+
+Talila Search now displays results from its built-in website index. It also shows separately labeled online Wikipedia articles and links to search individual game platforms. Talila does not yet index the whole web.
+
+Type a phrase in the address bar or start page to see Talila Search results. Website addresses still open directly. Failed page loads show a retry option and a way to open the page in the Windows browser.
 
 Search the web for any game by name, with optional browser, PC, console, mobile and cloud search filters. The game library also includes more platform links. Search results may lead to games requiring their own devices or apps.
 

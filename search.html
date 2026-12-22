@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Talila Search</title><link rel="stylesheet" href="search.css"></head>
+<body>
+  <header class="search-header">
+    <div class="search-row">
+      <a class="wordmark" href="home.html" aria-label="Talila home"><span>T</span><span>a</span><span>l</span><span>i</span><span>l</span><span>a</span></a>
+      <form id="search-form"><input id="query" aria-label="Search Talila" placeholder="Search Talila" required><button class="submit" aria-label="Search">⌕</button></form>
+    </div>
+    <nav class="filters" aria-label="Result filters">
+      <button data-filter="all" aria-selected="true">All</button><button data-filter="websites" aria-selected="false">Websites</button><button data-filter="games" aria-selected="false">Games</button><button data-filter="wikipedia" aria-selected="false">Wikipedia</button>
+    </nav>
+  </header>
+  <main>
+    <p id="summary" role="status"></p>
+    <section id="site-section"><div id="site-results"></div></section>
+    <section id="game-section" hidden><div id="game-results"></div></section>
+    <section id="platform-section" hidden><h2>Search game platforms</h2><div id="platform-results"></div></section>
+    <section id="wiki-section"><h2>Wikipedia articles</h2><p class="source-note">Online articles supplied by Wikipedia.</p><div id="wiki-results" aria-live="polite"></div></section>
+  </main>
+  <script src="search-index.js"></script><script src="search.js"></script>
+</body></html>
